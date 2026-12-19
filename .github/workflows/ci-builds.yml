@@ -17,20 +17,23 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore CreamInstaller.sln
+        run: dotnet restore ElPrimoInstaller.sln
 
       - name: Build Release
-        run: dotnet build CreamInstaller.sln --configuration Release --no-restore
+        run: dotnet build ElPrimoInstaller.sln --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test ElPrimoInstaller.sln --configuration Release --no-build
 
       - name: Derive CI version
         id: version
         shell: pwsh
         run: |
           # Read base version from csproj
-          $projPath = "CreamInstaller/CreamInstaller.csproj"
+          $projPath = "ElPrimoInstaller/ElPrimoInstaller.csproj"
           $xml = [xml](Get-Content $projPath -Raw)
           $baseVersion = $xml.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           if (-not $baseVersion) {
@@ -51,7 +54,7 @@ jobs:
           Write-Output "runNumber=${{ github.run_number }}" >> $env:GITHUB_ENV
 
       - name: Publish single-file
-        run: dotnet publish CreamInstaller.sln -c Release -r win-x64 -p:PublishSingleFile=true --self-contained true --output ./publish -p:InformationalVersion=${{ steps.version.outputs.ciVersion }} -p:IncludeSourceRevisionInInformationalVersion=false
+        run: dotnet publish ElPrimoInstaller/ElPrimoInstaller.csproj -c Release -r win-x64 -p:PublishSingleFile=true --self-contained true --output ./publish -p:InformationalVersion=${{ steps.version.outputs.ciVersion }} -p:IncludeSourceRevisionInInformationalVersion=false
 
       - name: Write version.txt
         shell: pwsh
@@ -62,20 +65,20 @@ jobs:
       - name: Rename EXE with run number and short commit SHA
         shell: pwsh
         run: |
-          Rename-Item -Path ./publish/CreamInstaller.exe -NewName "CreamInstaller-CI${env:runNumber}-${env:shortSha}.exe"
+          Rename-Item -Path ./publish/ElPrimoInstaller.exe -NewName "ElPrimoInstaller-CI${env:runNumber}-${env:shortSha}.exe"
 
       - name: Zip release
         shell: pwsh
         run: |
           # Sources are listed explicitly instead of globbing ./publish/* so the archive
           # can never end up containing itself.
-          Compress-Archive -Path "./publish/CreamInstaller-CI${env:runNumber}-${env:shortSha}.exe", './publish/version.txt' -DestinationPath "./publish/CreamInstaller-CI${env:runNumber}-${env:shortSha}.zip"
+          Compress-Archive -Path "./publish/ElPrimoInstaller-CI${env:runNumber}-${env:shortSha}.exe", './publish/version.txt' -DestinationPath "./publish/ElPrimoInstaller-CI${env:runNumber}-${env:shortSha}.zip"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: CreamInstaller-CI${{ env.runNumber }}-${{ env.shortSha }}
+          name: ElPrimoInstaller-CI${{ env.runNumber }}-${{ env.shortSha }}
           path: |
-            ./publish/CreamInstaller-CI${{ env.runNumber }}-${{ env.shortSha }}.exe
-            ./publish/CreamInstaller-CI${{ env.runNumber }}-${{ env.shortSha }}.zip
+            ./publish/ElPrimoInstaller-CI${{ env.runNumber }}-${{ env.shortSha }}.exe
+            ./publish/ElPrimoInstaller-CI${{ env.runNumber }}-${{ env.shortSha }}.zip
             ./publish/version.txt

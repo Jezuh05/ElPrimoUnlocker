@@ -37,4 +37,4 @@ Paste error text here, or drag and drop screenshot below
 
 ## Affected Version
 <!-- Please specify the version of the application you experience the issue with -->
-- **CreamInstaller Version:** [e.g. v5.0.1.7]
+- **ElPrimoInstaller Version:** [e.g. v5.0.1.7]

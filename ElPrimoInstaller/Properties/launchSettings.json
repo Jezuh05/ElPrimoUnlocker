@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "ElPrimoInstaller": {
+      "commandName": "Project",
+      "hotReloadEnabled": false,
+      "nativeDebugging": false
+    }
+  }
+}

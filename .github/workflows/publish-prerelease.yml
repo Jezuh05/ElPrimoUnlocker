@@ -227,7 +227,7 @@ jobs:
 
           BODY_FILE="release_body.md"
           {
-            echo "Latest CI build of CreamInstaller from the [CI Builds](https://github.com/$REPO/actions/workflows/ci-builds.yml) workflow."
+            echo "Latest CI build of ElPrimoInstaller from the [CI Builds](https://github.com/$REPO/actions/workflows/ci-builds.yml) workflow."
             echo ""
             if [[ -n "$CI_VERSION" ]]; then
               echo "- **Version**: \`$CI_VERSION\`"
