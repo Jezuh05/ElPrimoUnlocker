@@ -16,6 +16,8 @@ Lleva todo integrado en un único ejecutable (`.exe` sobre **.NET 10**): **Smoke
 
 ## Novedades principales
 
+- **Motor `SteamKit2` en memoria (PICS)**: escaneo ultrarrápido de metadatos y DLCs ocultos directamente en memoria sin depender de procesos lentos de `steamcmd.exe`.
+- **Aviso automático `[Requiere archivos propios]`**: analiza los *depots* del juego y tu manifiesto `.acf` local para avisarte en la lista si un DLC requiere archivos aparte que no tienes instalados en disco.
 - **Interfaz en Español e Inglés** (autodetección según el idioma de Windows o selector en *Ajustes*).
 - **Buscador en tiempo real** para filtrar juegos o DLCs por nombre o ID al instante.
 - **Añadir carpetas manuales y Drag & Drop**: arrastra cualquier carpeta de juego directamente a la ventana o usa el botón *"Añadir carpeta..."*.

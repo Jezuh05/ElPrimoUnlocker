@@ -524,5 +524,57 @@ internal sealed partial class MainForm : CustomForm
             if (selection.InstalledUnlocker == InstalledUnlocker.None && record.Unlocker != InstalledUnlocker.None)
                 selection.InstalledUnlocker = record.Unlocker;
         }
+
+        RefreshCachedSteamDepotStates();
+    }
+
+    private static void RefreshCachedSteamDepotStates()
+    {
+        foreach (Selection selection in Selection.All.Keys)
+        {
+            if (selection.Platform is not Platform.Steam || !uint.TryParse(selection.Id, out uint _))
+                continue;
+
+            string baseCmdCachePath = $@"{ProgramData.AppInfoPath}\{selection.Id}.cmd.json";
+            CmdAppData baseCmdData = null;
+            if (baseCmdCachePath.FileExists())
+            {
+                try
+                {
+                    baseCmdData = Newtonsoft.Json.JsonConvert.DeserializeObject<CmdAppData>(baseCmdCachePath.ReadFile());
+                }
+                catch
+                {
+                    // ignored
+                }
+            }
+
+            HashSet<string> installedDepots =
+                SteamDepotAnalyzer.TryReadInstalledDepotsForGame(selection.Id, selection.RootDirectory);
+
+            foreach (SelectionDLC dlc in selection.DLC)
+            {
+                if (dlc.DepotState != DlcDepotState.Unknown)
+                    continue;
+
+                CmdAppData dlcCmdData = null;
+                string dlcCmdCachePath = $@"{ProgramData.AppInfoPath}\{dlc.Id}.cmd.json";
+                if (dlcCmdCachePath.FileExists())
+                {
+                    try
+                    {
+                        dlcCmdData = Newtonsoft.Json.JsonConvert.DeserializeObject<CmdAppData>(dlcCmdCachePath.ReadFile());
+                    }
+                    catch
+                    {
+                        // ignored
+                    }
+                }
+
+                if (baseCmdData is not null || dlcCmdData is not null)
+                    dlc.DepotState = SteamDepotAnalyzer.EvaluateDlcDepotState(
+                        dlc.Id, baseCmdData, dlcCmdData, installedDepots);
+            }
+        }
     }
 }

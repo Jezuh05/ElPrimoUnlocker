@@ -255,4 +255,109 @@ public sealed class FeatureTests : IDisposable
             Program.Language = previous;
         }
     }
+
+    [Fact]
+    public async Task SteamPicsClient_ConvertKeyValueToCmdAppData_MapsCommonExtendedAndDepots()
+    {
+        SteamKit2.KeyValue root = new("appinfo");
+        SteamKit2.KeyValue common = new("common");
+        common.Children.Add(new SteamKit2.KeyValue("name", "Test Base Game"));
+        common.Children.Add(new SteamKit2.KeyValue("type", "Game"));
+        root.Children.Add(common);
+
+        SteamKit2.KeyValue extended = new("extended");
+        extended.Children.Add(new SteamKit2.KeyValue("listofdlc", "1001,1002"));
+        root.Children.Add(extended);
+
+        SteamKit2.KeyValue depots = new("depots");
+        SteamKit2.KeyValue dlcDepot = new("1003");
+        dlcDepot.Children.Add(new SteamKit2.KeyValue("dlcappid", "1003"));
+        depots.Children.Add(dlcDepot);
+        root.Children.Add(depots);
+
+        Platforms.Steam.CmdAppData parsed = Platforms.Steam.SteamPicsClient.ConvertKeyValueToCmdAppData(root);
+        Assert.NotNull(parsed);
+        Assert.Equal("Test Base Game", parsed.Common?.Name);
+
+        HashSet<string> dlcIds = await Platforms.Steam.SteamCMD.ParseDlcAppIds(parsed);
+        Assert.Contains("1001", dlcIds);
+        Assert.Contains("1002", dlcIds);
+        Assert.Contains("1003", dlcIds);
+    }
+
+    [Fact]
+    public void SteamDepotAnalyzer_EvaluatesIncludedInstalledMissingAndIgnoresNonWindowsDepots()
+    {
+        const string acf = """
+            "AppState"
+            {
+                "appid" "500"
+                "InstalledDepots"
+                {
+                    "501"
+                    {
+                        "manifest" "111222333"
+                    }
+                }
+                "MountedDepots"
+                {
+                    "502" "444555666"
+                }
+            }
+            """;
+
+        HashSet<string> installed = Platforms.Steam.SteamDepotAnalyzer.ParseInstalledDepotsFromAcf(acf);
+        Assert.Contains("501", installed);
+        Assert.Contains("502", installed);
+
+        const string baseCmdJson = """
+            {
+              "common": { "name": "BaseGame", "type": "Game" },
+              "depots": {
+                "501": {
+                  "dlcappid": "9001",
+                  "manifests": { "public": { "gid": "111" } }
+                },
+                "503": {
+                  "dlcappid": "9002",
+                  "manifests": { "public": { "gid": "222" } }
+                },
+                "504": {
+                  "dlcappid": "9003",
+                  "config": { "oslist": "macos" },
+                  "manifests": { "public": { "gid": "333" } }
+                }
+              }
+            }
+            """;
+
+        Platforms.Steam.CmdAppData baseData =
+            Newtonsoft.Json.JsonConvert.DeserializeObject<Platforms.Steam.CmdAppData>(baseCmdJson);
+
+        // DLC 9000 has no separate depot -> IncludedInBaseGame
+        Assert.Equal(
+            Platforms.Steam.DlcDepotState.IncludedInBaseGame,
+            Platforms.Steam.SteamDepotAnalyzer.EvaluateDlcDepotState("9000", baseData, null, installed));
+
+        // DLC 9001 has Windows depot 501 which IS installed -> SeparateDepotInstalled
+        Assert.Equal(
+            Platforms.Steam.DlcDepotState.SeparateDepotInstalled,
+            Platforms.Steam.SteamDepotAnalyzer.EvaluateDlcDepotState("9001", baseData, null, installed));
+
+        // DLC 9002 has Windows depot 503 which is NOT installed -> SeparateFilesMissing
+        Assert.Equal(
+            Platforms.Steam.DlcDepotState.SeparateFilesMissing,
+            Platforms.Steam.SteamDepotAnalyzer.EvaluateDlcDepotState("9002", baseData, null, installed));
+
+        // DLC 9003 only has a macOS depot -> IncludedInBaseGame on Windows (no false warning)
+        Assert.Equal(
+            Platforms.Steam.DlcDepotState.IncludedInBaseGame,
+            Platforms.Steam.SteamDepotAnalyzer.EvaluateDlcDepotState("9003", baseData, null, installed));
+
+        SelectionDLC dlc = SelectionDLC.GetOrCreate(DLCType.Steam, "500", "9002", "Expansion Map");
+        dlc.DepotState = Platforms.Steam.DlcDepotState.SeparateFilesMissing;
+        Assert.False(string.IsNullOrWhiteSpace(dlc.TreeNode.ToolTipText));
+        dlc.Selection = null;
+        _ = SelectionDLC.All.TryRemove(dlc, out _);
+    }
 }

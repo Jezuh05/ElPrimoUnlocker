@@ -615,7 +615,6 @@ internal sealed partial class MainForm : CustomForm
 
         if (scan)
         {
-            bool setup = true;
             int maxProgress = 0;
             int curProgress = 0;
             Progress<int> progress = new();
@@ -628,28 +627,13 @@ internal sealed partial class MainForm : CustomForm
                     maxProgress = -_progress;
                 else
                     curProgress = _progress;
-                int p = Math.Max(Math.Min((int)((float)curProgress / maxProgress * 100), 100), 0);
-                progressLabel.Text =
-                    setup
-                        ? L.Get($"Setting up SteamCMD . . . {p}%", $"Configurando SteamCMD . . . {p}%")
-                        : L.Get(
-                            $"Gathering and caching your applicable games and their DLCs . . . {p}%",
-                            $"Recopilando y guardando en caché tus juegos y sus DLCs . . . {p}%");
+                int p = maxProgress > 0 ? Math.Max(Math.Min((int)((float)curProgress / maxProgress * 100), 100), 0) : 0;
+                progressLabel.Text = L.Get(
+                    $"Gathering and caching your applicable games and their DLCs . . . {p}%",
+                    $"Recopilando y guardando en caché tus juegos y sus DLCs . . . {p}%");
                 progressBar.Value = p;
             };
-            if (SteamLibrary.InstallPath.DirectoryExists() && programsToScan is not null &&
-                programsToScan.Any(c => c.platform is Platform.Steam))
-            {
-                progressLabel.Text = L.Get("Setting up SteamCMD . . . ", "Configurando SteamCMD . . . ");
-                if (!await SteamCMD.Setup(iProgress))
-                {
-                    HideProgressBar();
-                    OnLoad(forceScan, true);
-                    return;
-                }
-            }
 
-            setup = false;
             progressLabel.Text = L.Get(
                 "Gathering and caching your applicable games and their DLCs . . . ",
                 "Recopilando y guardando en caché tus juegos y sus DLCs . . . ");

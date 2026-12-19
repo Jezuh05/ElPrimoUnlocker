@@ -2,6 +2,8 @@
 using System.Collections.Concurrent;
 using System.Linq;
 using System.Windows.Forms;
+using ElPrimoInstaller.Platforms.Steam;
+using ElPrimoInstaller.Utility;
 
 namespace ElPrimoInstaller;
 
@@ -36,6 +38,20 @@ internal sealed class SelectionDLC : IEquatable<SelectionDLC>
     internal string Product;
     internal string Publisher;
     internal bool IsNew;
+    private DlcDepotState _depotState;
+    internal DlcDepotState DepotState
+    {
+        get => _depotState;
+        set
+        {
+            _depotState = value;
+            TreeNode.ToolTipText = value == DlcDepotState.SeparateFilesMissing
+                ? L.Get(
+                    "This DLC uses a separate Steam file depot that is not installed on disk. Unlocking its license alone will not download its files.",
+                    "Este DLC requiere archivos propios (depot separado) que no están instalados en tu disco.")
+                : string.Empty;
+        }
+    }
     private Selection selection;
 
     private SelectionDLC(DLCType type, string gameId, string id, string name)

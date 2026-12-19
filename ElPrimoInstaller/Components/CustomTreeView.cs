@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
 using ElPrimoInstaller.Forms;
+using ElPrimoInstaller.Platforms.Steam;
 using ElPrimoInstaller.Resources;
 using ElPrimoInstaller.Utility;
 using static ElPrimoInstaller.Resources.Resources;
@@ -255,7 +256,7 @@ internal sealed class CustomTreeView : TreeView
             TextRenderer.DrawText(graphics, text, font, point, color, TextFormatFlags.Default);
         }
 
-        // Draw "NEW" tag after the AppID for newly discovered DLCs
+        // Draw "NEW" and/or "[Missing files]" tags after the AppID for DLCs
         if (dlcType is not DLCType.None)
         {
             SelectionDLC dlc = SelectionDLC.FromId(dlcType, node.Parent?.Name, id);
@@ -269,6 +270,21 @@ internal sealed class CustomTreeView : TreeView
                 graphics.FillRectangle(brush, bounds);
                 point = new(bounds.Location.X - 1, bounds.Location.Y + 1);
                 TextRenderer.DrawText(graphics, newTag, font, point, Color.Orange, TextFormatFlags.Default);
+            }
+
+            if (dlc?.DepotState == DlcDepotState.SeparateFilesMissing)
+            {
+                string depotTag = L.Get(" [Requires separate files]", " [Requiere archivos propios]");
+                Color depotColor = dark
+                    ? Color.FromArgb(0xF2, 0x9E, 0x4C)
+                    : Color.FromArgb(0xB8, 0x54, 0x00);
+                size = TextRenderer.MeasureText(graphics, depotTag, font);
+                bounds = bounds with { X = bounds.X + bounds.Width + 2, Width = size.Width };
+                selectionBounds = new(selectionBounds.Location,
+                    selectionBounds.Size + new Size(bounds.Size.Width + 2, 0));
+                graphics.FillRectangle(brush, bounds);
+                point = new(bounds.Location.X - 1, bounds.Location.Y + 1);
+                TextRenderer.DrawText(graphics, depotTag, font, point, depotColor, TextFormatFlags.Default);
             }
         }
 

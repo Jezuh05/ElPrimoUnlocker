@@ -239,6 +239,7 @@ internal static partial class SteamCMD
     internal static async Task Cleanup()
         => await Task.Run(async () =>
         {
+            SteamPicsClient.Disconnect();
             if (!DirectoryPath.DirectoryExists())
                 return;
             await Kill();
@@ -254,9 +255,19 @@ internal static partial class SteamCMD
 
     internal static async Task<CmdAppData> GetAppInfo(string appId, string branch = "public", int buildId = 0, bool isDlc = false)
     {
+        (SteamPicsClient.PicsLookupOutcome picsOutcome, CmdAppData picsData) =
+            await SteamPicsClient.TryQueryAppAsync(appId, isDlc);
+        if (picsOutcome == SteamPicsClient.PicsLookupOutcome.Success)
+            return picsData;
+        if (picsOutcome == SteamPicsClient.PicsLookupOutcome.NotFoundOrRestricted)
+            return null;
+
         CmdAppData data = await QueryWebAPI(appId, isDlc);
         if (data is not null)
             return data;
+
+        if (!FilePath.FileExists() && !await Setup(new Progress<int>()))
+            return null;
 
         int maxAttempts = isDlc ? 2 : 10;
         int attempts = 0;

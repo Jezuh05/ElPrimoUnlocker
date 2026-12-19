@@ -184,7 +184,11 @@ internal sealed partial class MainForm : CustomForm
                     if (cmdAppData is not null)
                         foreach (string dlcId in await SteamCMD.ParseDlcAppIds(cmdAppData))
                             _ = dlcIds.Add(dlcId);
+                    HashSet<string> installedDepots =
+                        SteamDepotAnalyzer.TryReadInstalledDepotsForGame(appId, gameDirectory);
                     if (dlcIds.Count > 0)
+                    {
+                        await SteamPicsClient.PrefetchAppsAsync(dlcIds, isDlc: true);
                         foreach (string dlcAppId in dlcIds)
                         {
                             if (Program.Canceled)
@@ -207,16 +211,18 @@ internal sealed partial class MainForm : CustomForm
                                 string dlcIcon = null;
                                 bool onSteamStore = false;
                                 StoreAppData dlcStoreAppData = await SteamStore.QueryStoreAPI(dlcAppId, true, 0, name, appId);
+                                CmdAppData dlcCmdAppData = null;
                                 if (dlcStoreAppData is not null)
                                 {
                                     dlcName = dlcStoreAppData.Name;
                                     dlcIcon = dlcStoreAppData.HeaderImage;
                                     onSteamStore = true;
                                     fullGameAppId = dlcStoreAppData.FullGame?.AppId;
+                                    (_, dlcCmdAppData) = await SteamPicsClient.TryQueryAppAsync(dlcAppId, isDlc: true);
                                 }
                                 else
                                 {
-                                    CmdAppData dlcCmdAppData = await SteamCMD.GetAppInfo(dlcAppId, isDlc: true);
+                                    dlcCmdAppData = await SteamCMD.GetAppInfo(dlcAppId, isDlc: true);
                                     if (dlcCmdAppData is not null)
                                     {
                                         dlcName = dlcCmdAppData.Common?.Name;
@@ -277,11 +283,14 @@ internal sealed partial class MainForm : CustomForm
                                 SelectionDLC _dlc = SelectionDLC.GetOrCreate(
                                     onSteamStore ? DLCType.Steam : DLCType.SteamHidden, appId, dlcAppId, dlcName);
                                 _dlc.Icon = dlcIcon;
+                                _dlc.DepotState = SteamDepotAnalyzer.EvaluateDlcDepotState(
+                                    dlcAppId, cmdAppData, dlcCmdAppData, installedDepots);
                                 _ = dlc.TryAdd(_dlc, default);
                                 RemoveFromRemainingDLCs(dlcAppId);
                             });
                             dlcTasks.Add(task);
                         }
+                    }
                     else
                     {
                         ProgramData.Log.Info($"[Steam] Skipping {name} ({appId}): no DLC entries found in store data", LogDestination.Scan);
