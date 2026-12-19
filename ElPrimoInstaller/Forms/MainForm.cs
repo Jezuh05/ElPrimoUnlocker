@@ -1029,20 +1029,27 @@ internal sealed partial class MainForm : CustomForm
     private void OnUseSmokeAPIHelpButtonClicked(object sender, EventArgs e)
     {
         using DialogForm form = new(this);
-        _ = form.Show(SystemIcons.Information,
-            "Changing this toggle will change which DLC unlocker is actively deployed for Steam games.\n" +
-            "\n" +
-            "CreamAPI\n" +
-            "- Uses a cream_api.ini config file that lists each DLC to unlock by its app ID.\n" +
-            "- Has an Extra Protection setting that can be used if the game has SteamAPI DLL verification\n" +
-            "\n" +
-            "SmokeAPI\n" +
-            "- Designed to work without a config file and automatically unlocks all DLCs for a game.\n" +
-            "- Has an optional SmokeAPI.config.json to override which DLCs are locked or unlocked.\n" +
-            "- Can spoof Steam inventory items\n" +
-            "\n" +
-            "If some games don't launch with SmokeAPI enabled, try toggling this setting to CreamAPI then Generate and Install again.",
-            customFormText: "Use SmokeAPI");
+        string body = L.IsSpanish
+            ? "Este interruptor cambia qué motor de desbloqueo se instala en los juegos de Steam.\n\n"
+              + "SmokeAPI (recomendado)\n"
+              + "- Funciona automáticamente desbloqueando todos los DLCs del juego.\n"
+              + "- Usa SmokeAPI.config.json para bloquear o forzar DLCs concretos.\n"
+              + "- También puede emular objetos de inventario de Steam.\n\n"
+              + "CreamAPI\n"
+              + "- Usa un archivo cream_api.ini con la lista exacta de IDs de cada DLC.\n"
+              + "- Incluye la opción \"Protección extra\" para juegos que verifican la DLL de SteamAPI.\n\n"
+              + "Si algún juego no arranca con SmokeAPI, cambia este interruptor a CreamAPI y pulsa \"Generar e Instalar\" de nuevo."
+            : "Changing this toggle will change which DLC unlocker is actively deployed for Steam games.\n\n"
+              + "CreamAPI\n"
+              + "- Uses a cream_api.ini config file that lists each DLC to unlock by its app ID.\n"
+              + "- Has an Extra Protection setting that can be used if the game has SteamAPI DLL verification\n\n"
+              + "SmokeAPI\n"
+              + "- Designed to work without a config file and automatically unlocks all DLCs for a game.\n"
+              + "- Has an optional SmokeAPI.config.json to override which DLCs are locked or unlocked.\n"
+              + "- Can spoof Steam inventory items\n\n"
+              + "If some games don't launch with SmokeAPI enabled, try toggling this setting to CreamAPI then Generate and Install again.";
+
+        _ = form.Show(SystemIcons.Information, body, customFormText: L.Get("SmokeAPI vs CreamAPI", "SmokeAPI vs CreamAPI"));
     }
 
     private void programsGroupBox_Enter(object sender, EventArgs e) { }

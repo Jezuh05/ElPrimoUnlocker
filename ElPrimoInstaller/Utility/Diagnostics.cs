@@ -80,13 +80,35 @@ internal static class Diagnostics
     {
         if (selection is null || selection.Id == "PL")
             return false;
-        if (selection.Platform is Platform.Steam &&
-            !ProgramData.IsCustomGame(selection.Platform, selection.Id) &&
-            int.TryParse(selection.Id, out int appId) && appId > 0 &&
-            Platforms.Steam.SteamLibrary.InstallPath.DirectoryExists())
+        if (CanValidateSteamGame(selection))
             return true;
         string exe = selection.PrimaryExecutablePath;
         return !string.IsNullOrWhiteSpace(exe) && exe.FileExists();
+    }
+
+    internal static bool CanValidateSteamGame(Selection selection)
+        => selection is { Platform: Platform.Steam } &&
+           !ProgramData.IsCustomGame(selection.Platform, selection.Id) &&
+           int.TryParse(selection.Id, out int appId) && appId > 0 &&
+           Platforms.Steam.SteamLibrary.InstallPath.DirectoryExists();
+
+    internal static void ValidateSteamGame(Selection selection)
+    {
+        if (!CanValidateSteamGame(selection))
+            return;
+
+        try
+        {
+            _ = Process.Start(new ProcessStartInfo
+            {
+                FileName = $"steam://validate/{selection.Id}",
+                UseShellExecute = true
+            });
+        }
+        catch (Exception e)
+        {
+            ProgramData.Log.Warn($"[Diagnostics] Failed to trigger Steam validation for '{selection.Name}': {e.Message}");
+        }
     }
 
     internal static void LaunchGame(Selection selection)

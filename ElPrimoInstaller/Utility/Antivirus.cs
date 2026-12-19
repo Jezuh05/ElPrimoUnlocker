@@ -209,6 +209,30 @@ internal static class Antivirus
     internal static string BuildBlockedDescription(string message, string path, string exclusionFile,
         bool fileExcluded, bool folderExcluded)
     {
+        if (L.IsSpanish)
+        {
+            string descEs = message + ":\n" + path + "\n\n"
+                            + "Tu antivirus parece haber bloqueado el acceso a este archivo. Algunos antivirus marcan por error "
+                            + "las DLLs de los unlockers como falsos positivos.\n\n"
+                            + "Añade una exclusión en tu antivirus y pulsa Reintentar para continuar.\n\n";
+            if (!string.IsNullOrWhiteSpace(exclusionFile))
+            {
+                descEs += "Windows Defender está activo.\n";
+                if (fileExcluded)
+                    descEs += "Este archivo ya está excluido, pero Windows puede tardar unos segundos en aplicarlo. "
+                              + "Pulsa Reintentar en un momento.\n";
+                else
+                {
+                    descEs += "Usa \"Add File Exclusion\" para excluir el archivo";
+                    if (!folderExcluded)
+                        descEs += ", o \"Add Folder Exclusion\" para excluir toda la carpeta del juego";
+                    descEs += ".\nLa exclusión se aplica al instante.";
+                }
+            }
+
+            return descEs;
+        }
+
         string description = message.Replace("crucial", "required", StringComparison.Ordinal) + ":\n" + path + "\n\n";
         description += "Your antivirus software appears to have blocked access to this file. Some antivirus " +
                        "programs may incorrectly flag ElPrimoInstaller's unlocker components.\n\n";

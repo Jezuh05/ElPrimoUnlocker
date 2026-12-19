@@ -63,7 +63,7 @@ internal sealed partial class InstallForm : CustomForm
         UpdateProgress(0);
         if (selection.Id == "PL")
         {
-            UpdateUser("Repairing Paradox Launcher . . . ", LogTextBox.Operation);
+            UpdateUser(L.Get("Repairing Paradox Launcher . . . ", "Reparando Paradox Launcher . . . "), LogTextBox.Operation);
             _ = await Repair(this, selection);
         }
 
@@ -357,7 +357,7 @@ internal sealed partial class InstallForm : CustomForm
                 }
             }
 
-            UpdateProgress(++cur / count * 100);
+            UpdateProgress((int)((float)++cur / count * 100));
         }
 
         if ((useCreamApiProxy || useSmokeApiProxy || useKoaloader) && !uninstalling)
@@ -402,20 +402,24 @@ internal sealed partial class InstallForm : CustomForm
         foreach (Selection selection in activeSelections)
         {
             if (Program.Canceled)
-                throw new CustomMessageException("The operation was canceled.");
+                throw new CustomMessageException(L.Get("The operation was canceled.", "La operación fue cancelada."));
             try
             {
                 ProgramData.Log.Info($"[InstallForm] {(uninstalling ? "Uninstalling" : "Installing")} | Game: {selection.Name} ({selection.Id}) | Platform: {selection.Platform}", LogDestination.Unlocker);
                 await OperateFor(selection);
                 if (Program.Canceled)
-                    throw new CustomMessageException("The operation was canceled.");
-                UpdateUser($"Operation succeeded for {selection.Name}.", LogTextBox.Success);
+                    throw new CustomMessageException(L.Get("The operation was canceled.", "La operación fue cancelada."));
+                UpdateUser(
+                    L.Get($"Operation succeeded for {selection.Name}.", $"Operación completada con éxito para {selection.Name}."),
+                    LogTextBox.Success);
                 ProgramData.Log.Info($"[InstallForm] Operation succeeded | Game: {selection.Name} ({selection.Id})", LogDestination.Unlocker);
                 _ = activeSelections.Remove(selection);
             }
             catch (Exception exception)
             {
-                UpdateUser($"Operation failed for {selection.Name}: " + exception, LogTextBox.Error);
+                UpdateUser(
+                    L.Get($"Operation failed for {selection.Name}: ", $"Error en la operación para {selection.Name}: ") + exception,
+                    LogTextBox.Error);
                 ProgramData.Log.Info($"[InstallForm] Operation failed: {exception.Message} | Game: {selection.Name} ({selection.Id})", LogDestination.Unlocker);
             }
 
@@ -445,8 +449,11 @@ internal sealed partial class InstallForm : CustomForm
                     {
                         ProgramData.Log.Warn($"[InstallForm] Proxy DLL is missing after install | Game: {selection.Name} ({selection.Id}) | Directory: {selection.PrimaryExecutablePath}");
                         UpdateUser(
-                            $"Warning: the proxy DLL for {selection.Name} is missing after install. Your anti-virus " +
-                            "software may have removed it; add an exclusion for the game folder and install again.",
+                            L.Get(
+                                $"Warning: the proxy DLL for {selection.Name} is missing after install. Your anti-virus " +
+                                "software may have removed it; add an exclusion for the game folder and install again.",
+                                $"Aviso: falta la DLL proxy de {selection.Name} tras instalar. Tu antivirus puede haberla " +
+                                "eliminado; añade una exclusión a la carpeta del juego e instala de nuevo."),
                             LogTextBox.Error, false);
                     }
                 }
@@ -482,15 +489,18 @@ internal sealed partial class InstallForm : CustomForm
         {
             await Operate();
             UpdateUser(
-                $"DLC unlocker(s) successfully {(uninstalling ? "uninstalled" : "installed and generated")} for " +
-                selectionCount + " program(s).",
+                L.IsSpanish
+                    ? $"Unlocker(s) de DLC {(uninstalling ? "desinstalados" : "generados e instalados")} correctamente en {selectionCount} juego(s)."
+                    : $"DLC unlocker(s) successfully {(uninstalling ? "uninstalled" : "installed and generated")} for {selectionCount} program(s).",
                 LogTextBox.Success);
             ProgramData.Log.Info($"[InstallForm] Successfully {(uninstalling ? "uninstalled" : "installed and generated")} for {selectionCount} program(s)", LogDestination.Unlocker);
         }
         catch (Exception exception)
         {
             UpdateUser(
-                $"DLC unlocker {(uninstalling ? "uninstallation" : "installation and/or generation")} failed: " +
+                (L.IsSpanish
+                    ? $"Falló la {(uninstalling ? "desinstalación" : "instalación/generación")} de DLC unlocker: "
+                    : $"DLC unlocker {(uninstalling ? "uninstallation" : "installation and/or generation")} failed: ") +
                 exception, LogTextBox.Error);
             ProgramData.Log.Info($"[InstallForm] Operation failed: {exception.Message}", LogDestination.Unlocker);
             retryButton.Enabled = true;
@@ -513,7 +523,7 @@ internal sealed partial class InstallForm : CustomForm
         {
             try
             {
-                userInfoLabel.Text = "Loading . . . ";
+                userInfoLabel.Text = L.Get("Loading . . . ", "Cargando . . . ");
                 logTextBox.Text = string.Empty;
                 selectionCount = 0;
                 foreach (Selection selection in Selection.AllEnabled)

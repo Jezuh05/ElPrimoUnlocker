@@ -213,17 +213,46 @@ public sealed class FeatureTests : IDisposable
     }
 
     [Fact]
-    public void Diagnostics_CanLaunchGame_RejectsNullAndParadoxLauncher()
+    public void Diagnostics_CanLaunchAndValidateSteamGame_EnforcesPlatformRules()
     {
         Assert.False(Diagnostics.CanLaunchGame(null));
+        Assert.False(Diagnostics.CanValidateSteamGame(null));
+
         Selection pl = Selection.GetOrCreate(Platform.Paradox, "PL", "Paradox Launcher", _tempDir, [_tempDir], []);
+        Selection customSteam = Selection.GetOrCreate(Platform.Steam, "custom_steam_12345", "Custom Game", _tempDir, [_tempDir], []);
+        Selection epic = Selection.GetOrCreate(Platform.Epic, "epic_ns", "Epic Game", _tempDir, [_tempDir], []);
         try
         {
             Assert.False(Diagnostics.CanLaunchGame(pl));
+            Assert.False(Diagnostics.CanValidateSteamGame(pl));
+            Assert.False(Diagnostics.CanValidateSteamGame(customSteam));
+            Assert.False(Diagnostics.CanValidateSteamGame(epic));
         }
         finally
         {
             pl.Remove();
+            customSteam.Remove();
+            epic.Remove();
+        }
+    }
+
+    [Fact]
+    public void Antivirus_BuildBlockedDescription_LocalizesInSpanishAndEnglish()
+    {
+        AppLanguage previous = Program.Language;
+        try
+        {
+            Program.Language = AppLanguage.Spanish;
+            string esText = Antivirus.BuildBlockedDescription("Fallo al escribir", @"C:\Game\steam_api64.dll", @"C:\Game\steam_api64.dll", false, false);
+            Assert.Contains("Windows Defender está activo", esText, StringComparison.Ordinal);
+
+            Program.Language = AppLanguage.English;
+            string enText = Antivirus.BuildBlockedDescription("Failed to write crucial file", @"C:\Game\steam_api64.dll", @"C:\Game\steam_api64.dll", false, false);
+            Assert.Contains("Windows Defender is currently active", enText, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Program.Language = previous;
         }
     }
 }

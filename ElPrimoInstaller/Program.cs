@@ -248,9 +248,14 @@ internal static class Program
     {
         using DialogForm form = new(null);
         if (form.Show(SystemIcons.Information,
-                "ElPrimoInstaller needs administrator privileges to write into the game folders and to manage " +
-                "the protection software exclusions.\n\nLaunch it as administrator?",
-                "Run as Administrator", "Cancel", "Administrator privileges required") is not DialogResult.OK)
+                L.Get(
+                    "ElPrimoInstaller needs administrator privileges to write into the game folders and to manage " +
+                    "the protection software exclusions.\n\nLaunch it as administrator?",
+                    "ElPrimoInstaller necesita permisos de administrador para escribir en las carpetas de los juegos y " +
+                    "gestionar exclusiones del antivirus.\n\n¿Ejecutar como administrador?"),
+                L.Get("Run as Administrator", "Ejecutar como administrador"),
+                L.Get("Cancel", "Cancelar"),
+                L.Get("Administrator privileges required", "Permisos de administrador necesarios")) is not DialogResult.OK)
             return false;
 
         try

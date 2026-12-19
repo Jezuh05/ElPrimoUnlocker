@@ -14,7 +14,7 @@ namespace ElPrimoInstaller.Components;
 internal sealed class CustomTreeView : TreeView
 {
     private const string ProxyToggleString = "Proxy";
-    private const string ExtraProtectionToggleString = "Extra Protection";
+    private static string ExtraProtectionToggleString => L.Get("Extra Protection", "Protección extra");
 
     private readonly Dictionary<Selection, Rectangle> checkBoxBounds = [];
     private readonly Dictionary<Selection, Rectangle> extraProtectionCheckBoxBounds = [];
@@ -226,7 +226,7 @@ internal sealed class CustomTreeView : TreeView
             {
                 Selection selection = Selection.FromId(platform, id);
                 if (selection is not null && selection.SteamApiDllMissing)
-                    text = "Proxy Only";
+                    text = L.Get("Proxy Only", "Solo Proxy");
             }
         }
 
@@ -261,7 +261,7 @@ internal sealed class CustomTreeView : TreeView
             SelectionDLC dlc = SelectionDLC.FromId(dlcType, node.Parent?.Name, id);
             if (dlc?.IsNew == true)
             {
-                const string newTag = " NEW";
+                string newTag = L.Get(" NEW", " NUEVO");
                 size = TextRenderer.MeasureText(graphics, newTag, font);
                 bounds = bounds with { X = bounds.X + bounds.Width + 1, Width = size.Width };
                 selectionBounds = new(selectionBounds.Location,

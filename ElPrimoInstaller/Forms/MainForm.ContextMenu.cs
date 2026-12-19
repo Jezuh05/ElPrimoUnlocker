@@ -120,6 +120,13 @@ internal sealed partial class MainForm : CustomForm
                         (id, selection.Icon),
                         "Command Prompt",
                         (_, _) => Diagnostics.LaunchGame(selection)));
+                    if (Diagnostics.CanValidateSteamGame(selection))
+                    {
+                        _ = items.Add(new ContextMenuItem(
+                            L.Get("Verify Files in Steam", "Verificar archivos en Steam"),
+                            "Steam Store",
+                            (_, _) => Diagnostics.ValidateSteamGame(selection)));
+                    }
                 }
 
                 if (id == "PL")
