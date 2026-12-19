@@ -28,6 +28,8 @@ internal static class HttpClientManager
 
     private static readonly ConcurrentDictionary<string, string> HttpContentCache = new();
 
+    internal static void ClearCache() => HttpContentCache.Clear();
+
     internal static void Setup()
     {
         lock (_lock)

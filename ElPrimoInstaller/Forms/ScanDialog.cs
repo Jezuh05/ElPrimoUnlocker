@@ -21,6 +21,24 @@ internal sealed partial class ScanDialog : CustomForm
         loadButton.Text = L.Get("Load", "Cargar");
         saveButton.Text = L.Get("Save", "Guardar");
         filterTextBox.PlaceholderText = L.Get("Search...", "Buscar...");
+        scanToolTip.SetToolTip(acceptButton, L.Get(
+            "Confirm the currently selected games and continue.",
+            "Confirma los juegos seleccionados y comienza el escaneo."));
+        scanToolTip.SetToolTip(cancelButton, L.Get(
+            "Cancel game selection.",
+            "Cancela la selección de juegos."));
+        scanToolTip.SetToolTip(loadButton, L.Get(
+            "Restore the checkboxes to your previously saved game selections.",
+            "Restaura la selección de juegos guardada anteriormente."));
+        scanToolTip.SetToolTip(saveButton, L.Get(
+            "Save the currently selected games so you can load them later.",
+            "Guarda la selección actual de juegos para cargarla más adelante."));
+        scanToolTip.SetToolTip(allCheckBox, L.Get(
+            "Select or deselect all listed games.",
+            "Marca o desmarca todos los juegos de la lista."));
+        scanToolTip.SetToolTip(sortCheckBox, L.Get(
+            "Sort games alphabetically by name.",
+            "Ordena los juegos alfabéticamente por nombre."));
         selectionTreeView.TreeViewNodeSorter = sortCheckBox.Checked ? PlatformIdComparer.NodeText : PlatformIdComparer.NodeName;
     }
 

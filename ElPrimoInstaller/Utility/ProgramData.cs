@@ -394,6 +394,16 @@ internal static event Action<LogEventArgs> OnLog;
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> CooldownCache = new();
 
+    internal static void InvalidateCooldown(string identifier)
+    {
+        if (string.IsNullOrWhiteSpace(identifier))
+            return;
+        _ = CooldownCache.TryRemove(identifier, out _);
+        _ = CooldownCache.TryRemove(identifier + ".cmd", out _);
+    }
+
+    internal static void ClearCooldownCache() => CooldownCache.Clear();
+
     internal static bool CheckCooldown(string identifier, int cooldown)
     {
         DateTime now = DateTime.UtcNow;

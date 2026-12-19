@@ -76,6 +76,7 @@ internal class CustomForm : Form
               + "NOTA IMPORTANTE: Este programa es un desbloqueador de DLCs, NO descarga archivos de DLC. Si un juego ya incluye los DLCs dentro de la descarga base, "
               + "se desbloquearán al instante; si los DLCs se descargan aparte (mapas, expansiones grandes, etc.), debes copiar antes esos archivos en la carpeta del juego.\n\n"
               + $"Datos y caché local: [C:\\ProgramData\\ElPrimoInstaller]()\n"
+              + "Proyecto base original: [FroggMaster/CreamInstaller](https://github.com/FroggMaster/CreamInstaller)\n"
               + $"Repositorio: [GitHub]({repository})"
             : "ElPrimoInstaller — Made by Mr32\n\n"
               + "Automatically finds all installed Steam, Epic, Heroic and Ubisoft games (plus manually added folders), "
@@ -91,6 +92,7 @@ internal class CustomForm : Form
               + "    5. To revert a game, select it and click \"Uninstall Selected\" (or right-click -> \"Verify Files in Steam\").\n\n"
               + "NOTE: This program unlocks DLCs; it does not download separate DLC files if a game does not ship them in the base installation.\n\n"
               + $"Local cache & logs: [C:\\ProgramData\\ElPrimoInstaller]()\n"
+              + "Based on upstream project: [FroggMaster/CreamInstaller](https://github.com/FroggMaster/CreamInstaller)\n"
               + $"Repository: [GitHub]({repository})";
 
         _ = helpDialog.Show(SystemIcons.Information, helpText, customFormText: L.Get("Help", "Ayuda"));

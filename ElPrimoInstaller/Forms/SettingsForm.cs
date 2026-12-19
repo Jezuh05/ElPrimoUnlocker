@@ -84,6 +84,45 @@ internal sealed partial class SettingsForm : CustomForm
         saveButton.Text = L.Get("Save", "Guardar");
         cancelButton.Text = L.Get("Cancel", "Cancelar");
         settingsBrandBadge?.UpdateBadgeText();
+
+        SettingsToolTip.SetToolTip(darkModeCheckBox, L.Get(
+            "Switches the application between light and dark color themes.",
+            "Cambia el aspecto de la aplicación entre el tema claro y el modo oscuro."));
+        SettingsToolTip.SetToolTip(languageComboBox, L.Get(
+            "Choose the application display language.",
+            "Elige el idioma en el que se muestra la aplicación."));
+        SettingsToolTip.SetToolTip(blockedGamesCheckBox, L.Get(
+            "Prevents the program from displaying or modifying games protected by anti-cheat software (e.g. Easy Anti-Cheat, BattlEye). Disable at your own risk.",
+            "Evita mostrar o modificar juegos protegidos con anti-cheat (como Easy Anti-Cheat o BattlEye). Desactívalo bajo tu propia responsabilidad."));
+        SettingsToolTip.SetToolTip(sortByNameCheckBox, L.Get(
+            "When enabled, games in the main list are sorted alphabetically by name. When disabled, games appear in their default platform order.",
+            "Si está activado, ordena los juegos alfabéticamente por nombre; si se desactiva, aparecen en el orden por defecto de cada plataforma."));
+        SettingsToolTip.SetToolTip(enableProxyByDefaultCheckBox, L.Get(
+            "When enabled, proxying is turned on by default for applicable games and compatible unlockers. Existing per-game proxy settings are preserved.",
+            "Activa el modo Proxy por defecto en los juegos nuevos compatibles (respeta la configuración individual que ya tuvieras en cada juego)."));
+        SettingsToolTip.SetToolTip(defaultAppStatusComboBox, L.Get(
+            "Sets the default_app_status in SmokeAPI.config.json. \"unlocked\" enables all DLC by default, \"locked\" disables them, \"original\" leaves them as-is.",
+            "Define default_app_status en SmokeAPI.config.json: \"unlocked\" activa todos los DLC por defecto, \"locked\" los bloquea y \"original\" deja el estado original."));
+        SettingsToolTip.SetToolTip(clearCacheButton, L.Get(
+            "Deletes all cached game data, forcing a fresh scan on the next launch. Settings are preserved.",
+            "Elimina los datos de juegos en caché y fuerza un escaneo limpio. Tus ajustes se conservan."));
+        SettingsToolTip.SetToolTip(reconfigureSteamCMDButton, L.Get(
+            "Removes the existing SteamCMD installation. It will be re-downloaded automatically if needed.",
+            "Elimina la instalación local de respaldo de SteamCMD y la vuelve a descargar limpia."));
+        SettingsToolTip.SetToolTip(openLogDirButton, L.Get(
+            "Opens the logs directory in File Explorer.",
+            "Abre la carpeta de registros (logs) en el Explorador de archivos."));
+        SettingsToolTip.SetToolTip(exportProfileButton, L.Get(
+            "Exports your settings, installed games, proxy preferences, and custom folders to a JSON backup file.",
+            "Exporta tus ajustes, juegos instalados, opciones de proxy y carpetas manuales a un archivo JSON de copia de seguridad."));
+        SettingsToolTip.SetToolTip(importProfileButton, L.Get(
+            "Restores settings, installed games, proxy preferences, and custom folders from a JSON backup file.",
+            "Restaura tus ajustes, juegos instalados, opciones de proxy y carpetas manuales desde un archivo JSON."));
+        SettingsToolTip.SetToolTip(gamesLayoutComboBox, L.Get(
+            "Choose whether new and installed games are shown as two stacked panes (with a splitter) or as two tabs.",
+            "Elige si los juegos nuevos e instalados se muestran en dos paneles divididos o en dos pestañas."));
+        SettingsToolTip.SetToolTip(saveButton, L.Get("Save settings and apply changes.", "Guardar ajustes y aplicar cambios."));
+        SettingsToolTip.SetToolTip(cancelButton, L.Get("Close without saving changes.", "Cerrar sin guardar los cambios."));
     }
 
     private void LoadSettings()
@@ -253,6 +292,9 @@ internal sealed partial class SettingsForm : CustomForm
             }
         }
 
+        SteamPicsClient.ClearCache();
+        ProgramData.ClearCooldownCache();
+        HttpClientManager.ClearCache();
         ProgramData.CacheCleared = true;
         ProgramData.SaveSettings(Program.AppSettings);
         DialogResult = DialogResult.OK;

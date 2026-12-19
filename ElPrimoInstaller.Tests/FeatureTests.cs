@@ -360,4 +360,14 @@ public sealed class FeatureTests : IDisposable
         dlc.Selection = null;
         _ = SelectionDLC.All.TryRemove(dlc, out _);
     }
+
+    [Fact]
+    public void CacheInvalidation_ClearsPicsCooldownAndHttpCachesCleanly()
+    {
+        Platforms.Steam.SteamPicsClient.InvalidateApp("480");
+        Platforms.Steam.SteamPicsClient.ClearCache();
+        ProgramData.InvalidateCooldown("480");
+        ProgramData.ClearCooldownCache();
+        HttpClientManager.ClearCache();
+    }
 }

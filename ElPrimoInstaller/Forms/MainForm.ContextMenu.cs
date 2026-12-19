@@ -56,21 +56,21 @@ internal sealed partial class MainForm : CustomForm
                 List<ContextMenuItem> queries = [];
                 if (appInfoJSON.FileExists())
                 {
-                    string platformString = selection is null || selection.Platform is Platform.Steam
-                        ? "Steam Store "
+                    string label = selection is null || selection.Platform is Platform.Steam
+                        ? L.Get("Open Steam Store Query", "Abrir consulta de Steam Store")
                         : selection.Platform is Platform.Epic
-                            ? "Epic GraphQL "
-                            : "";
-                    queries.Add(new($"Open {platformString}Query", "Notepad",
+                            ? L.Get("Open Epic GraphQL Query", "Abrir consulta GraphQL de Epic")
+                            : L.Get("Open Query", "Abrir consulta");
+                    queries.Add(new(label, "Notepad",
                         (_, _) => Diagnostics.OpenFileInNotepad(appInfoJSON)));
                 }
 
                 if (appInfoCmdJSON.FileExists())
-                    queries.Add(new("Open SteamCMD.net Query", "Notepad",
+                    queries.Add(new(L.Get("Open PICS / SteamCMD Query", "Abrir consulta PICS / SteamCMD"), "Notepad",
                         (_, _) => Diagnostics.OpenFileInNotepad(appInfoCmdJSON)));
 
                 if (appInfoVDF.FileExists())
-                    queries.Add(new("Open SteamCMD Query", "Notepad",
+                    queries.Add(new(L.Get("Open SteamCMD VDF Query", "Abrir consulta VDF de SteamCMD"), "Notepad",
                         (_, _) => Diagnostics.OpenFileInNotepad(appInfoVDF)));
 
                 if (queries.Count > 0)
@@ -90,8 +90,15 @@ internal sealed partial class MainForm : CustomForm
                         appInfoCmdJSON.DeleteFile();
                         appInfoJSON.DeleteFile();
                         cooldown.DeleteFile();
+                        SteamPicsClient.InvalidateApp(id);
+                        ProgramData.InvalidateCooldown(id);
                         if (isGameNode)
                         {
+                            foreach (SelectionDLC childDlc in selection.DLC)
+                            {
+                                SteamPicsClient.InvalidateApp(childDlc.Id);
+                                ProgramData.InvalidateCooldown(childDlc.Id);
+                            }
                             await RefreshSingleGameData(selection);
                             int refreshed = 0;
                             foreach (SelectionDLC dlc in selection.DLC)
@@ -184,8 +191,13 @@ internal sealed partial class MainForm : CustomForm
                         if (api32.FileExists() || api32_o.FileExists() || api64.FileExists() || api64_o.FileExists() ||
                             old_config.FileExists()
                             || config.FileExists() || old_log.FileExists() || log.FileExists() || cache.FileExists())
-                            _ = items.Add(new ContextMenuItem($"Open Steamworks Directory #{++steam}", "File Explorer",
+                        {
+                            int idx = ++steam;
+                            _ = items.Add(new ContextMenuItem(
+                                L.Get($"Open Steamworks Directory #{idx}", $"Abrir carpeta de Steamworks #{idx}"),
+                                "File Explorer",
                                 (_, _) => Diagnostics.OpenDirectoryInFileExplorer(directory)));
+                        }
                     }
 
                 if (selection.Platform is Platform.Epic or Platform.Paradox)
@@ -196,8 +208,13 @@ internal sealed partial class MainForm : CustomForm
                             out string old_log, out string log);
                         if (api32.FileExists() || api32_o.FileExists() || api64.FileExists() || api64_o.FileExists() ||
                             config.FileExists() || log.FileExists())
-                            _ = items.Add(new ContextMenuItem($"Open EOS Directory #{++epic}", "File Explorer",
+                        {
+                            int idx = ++epic;
+                            _ = items.Add(new ContextMenuItem(
+                                L.Get($"Open EOS Directory #{idx}", $"Abrir carpeta de EOS #{idx}"),
+                                "File Explorer",
                                 (_, _) => Diagnostics.OpenDirectoryInFileExplorer(directory)));
+                        }
                     }
 
                 if (selection.Platform is Platform.Ubisoft)
@@ -208,16 +225,26 @@ internal sealed partial class MainForm : CustomForm
                             out string log);
                         if (api32.FileExists() || api32_o.FileExists() || api64.FileExists() || api64_o.FileExists() ||
                             config.FileExists() || log.FileExists())
-                            _ = items.Add(new ContextMenuItem($"Open Uplay R1 Directory #{++r1}", "File Explorer",
+                        {
+                            int idx = ++r1;
+                            _ = items.Add(new ContextMenuItem(
+                                L.Get($"Open Uplay R1 Directory #{idx}", $"Abrir carpeta de Uplay R1 #{idx}"),
+                                "File Explorer",
                                 (_, _) => Diagnostics.OpenDirectoryInFileExplorer(directory)));
+                        }
                         directory.GetUplayR2Components(out string old_api32, out string old_api64, out api32,
                             out api32_o, out api64, out api64_o, out config,
                             out log);
                         if (old_api32.FileExists() || old_api64.FileExists() || api32.FileExists() ||
                             api32_o.FileExists() || api64.FileExists()
                             || api64_o.FileExists() || config.FileExists() || log.FileExists())
-                            _ = items.Add(new ContextMenuItem($"Open Uplay R2 Directory #{++r2}", "File Explorer",
+                        {
+                            int idx = ++r2;
+                            _ = items.Add(new ContextMenuItem(
+                                L.Get($"Open Uplay R2 Directory #{idx}", $"Abrir carpeta de Uplay R2 #{idx}"),
+                                "File Explorer",
                                 (_, _) => Diagnostics.OpenDirectoryInFileExplorer(directory)));
+                        }
                     }
             }
 

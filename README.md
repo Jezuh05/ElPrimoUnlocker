@@ -53,3 +53,12 @@ Lleva todo integrado en un único ejecutable (`.exe` sobre **.NET 10**): **Smoke
 > **Archivos de DLC**: ElPrimoInstaller es un *desbloqueador*, **no descarga archivos de juegos**. En muchos juegos los DLCs ya vienen incluidos dentro del juego base (cosméticos, personajes, modos, desbloqueos) y funcionan al instante. Si un DLC pesa varios GB y se descarga por separado (mapas o expansiones grandes), primero debes copiar esos archivos en la carpeta del juego.
 
 > **Antivirus / Windows Defender**: Como el `.exe` lleva dentro las DLLs de inyección/proxy (*Koaloader*, *SmokeAPI*, etc.), Windows Defender o algún antivirus puede marcar falsos positivos. El propio programa incluye un asistente para añadir la exclusión en Windows Defender automáticamente si bloquea algún archivo al instalar.
+
+---
+
+## Créditos y Agradecimientos
+
+- Basado en el proyecto **[FroggMaster/CreamInstaller](https://github.com/FroggMaster/CreamInstaller)** (y el trabajo previo de la comunidad de *CreamInstaller*).
+- Motores integrados: **[SmokeAPI](https://github.com/acidicoala/SmokeAPI)**, **[Koaloader](https://github.com/acidicoala/Koaloader)**, **[ScreamAPI](https://github.com/acidicoala/ScreamAPI)**, **[Uplay R1 Unlocker](https://github.com/acidicoala/UplayR1Unlocker)** y **[Uplay R2 Unlocker](https://github.com/acidicoala/UplayR2Unlocker)** por **[acidicoala](https://github.com/acidicoala)**, y **CreamAPI** por **deadmau5**.
+- Edición, mejoras (.NET 10, `SteamKit2` PICS, localización ES/EN, buscador en vivo, carpetas manuales y perfiles) y personalización **by Mr32**.
+

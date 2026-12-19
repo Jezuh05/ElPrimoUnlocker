@@ -357,6 +357,21 @@ internal static class SteamPicsClient
         }
     }
 
+    internal static void InvalidateApp(string appId)
+    {
+        if (uint.TryParse(appId, out uint id))
+        {
+            _ = MemoryCache.TryRemove(id, out _);
+            _ = KnownUnknownApps.TryRemove(id, out _);
+        }
+    }
+
+    internal static void ClearCache()
+    {
+        MemoryCache.Clear();
+        KnownUnknownApps.Clear();
+    }
+
     internal static void Disconnect()
     {
         SessionLock.Wait();
