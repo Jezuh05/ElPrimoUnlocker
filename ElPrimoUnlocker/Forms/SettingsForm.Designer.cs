@@ -83,7 +83,7 @@ partial class SettingsForm
         darkModeCheckBox.FlatStyle = FlatStyle.System;
         darkModeCheckBox.Location = new Point(12, 20);
         darkModeCheckBox.Name = "darkModeCheckBox";
-        darkModeCheckBox.Size = new Size(200, 22);
+        darkModeCheckBox.Size = new Size(340, 22);
         darkModeCheckBox.TabIndex = 0;
         darkModeCheckBox.Text = "Enable dark theme";
         darkModeCheckBox.UseVisualStyleBackColor = true;
@@ -130,7 +130,7 @@ partial class SettingsForm
         blockedGamesCheckBox.FlatStyle = FlatStyle.System;
         blockedGamesCheckBox.Location = new Point(12, 22);
         blockedGamesCheckBox.Name = "blockedGamesCheckBox";
-        blockedGamesCheckBox.Size = new Size(260, 22);
+        blockedGamesCheckBox.Size = new Size(340, 22);
         blockedGamesCheckBox.TabIndex = 0;
         blockedGamesCheckBox.Text = "Block games with known anti-cheat";
         blockedGamesCheckBox.UseVisualStyleBackColor = true;
@@ -142,7 +142,7 @@ partial class SettingsForm
         sortByNameCheckBox.FlatStyle = FlatStyle.System;
         sortByNameCheckBox.Location = new Point(12, 48);
         sortByNameCheckBox.Name = "sortByNameCheckBox";
-        sortByNameCheckBox.Size = new Size(200, 22);
+        sortByNameCheckBox.Size = new Size(340, 22);
         sortByNameCheckBox.TabIndex = 1;
         sortByNameCheckBox.Text = "Sort game list by name";
         sortByNameCheckBox.UseVisualStyleBackColor = true;
@@ -154,7 +154,7 @@ partial class SettingsForm
         enableProxyByDefaultCheckBox.FlatStyle = FlatStyle.System;
         enableProxyByDefaultCheckBox.Location = new Point(12, 74);
         enableProxyByDefaultCheckBox.Name = "enableProxyByDefaultCheckBox";
-        enableProxyByDefaultCheckBox.Size = new Size(300, 22);
+        enableProxyByDefaultCheckBox.Size = new Size(340, 22);
         enableProxyByDefaultCheckBox.TabIndex = 2;
         enableProxyByDefaultCheckBox.Text = "Enable proxying by default";
         enableProxyByDefaultCheckBox.UseVisualStyleBackColor = true;
