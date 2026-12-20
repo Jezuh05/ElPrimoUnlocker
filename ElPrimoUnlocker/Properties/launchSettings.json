@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "ElPrimoUnlocker": {
+      "commandName": "Project",
+      "hotReloadEnabled": false,
+      "nativeDebugging": false
+    }
+  }
+}
